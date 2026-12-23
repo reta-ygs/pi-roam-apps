@@ -1,0 +1,7 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "reta.knowledge",
+  "title": "Knowledge",
+  "description": "Workspace libraries for original documents, search, previews and recovery.",
+  "version": "0.1.0"
+}

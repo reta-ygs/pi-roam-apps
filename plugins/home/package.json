@@ -1,0 +1,20 @@
+{
+  "name": "@reta-ygs/pi-roam-home",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./contract.ts"
+  },
+  "scripts": {
+    "check": "tsc -p . && pi-roam plugin check . && biome check *.ts *.tsx *.css test",
+    "browser": "node test/browser.mjs",
+    "browser:both": "KNOWLEDGE_DIR=../knowledge node test/browser.mjs"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-roam": "^1.10.0"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-roam": "*"
+  }
+}

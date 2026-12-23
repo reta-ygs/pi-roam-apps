@@ -1,0 +1,256 @@
+.page {
+	height: 100%;
+	overflow: auto;
+	color: var(--semantic-color-text-primary);
+	background: var(--semantic-color-background-canvas);
+	font-size: 14px;
+	line-height: 1.55;
+	container-type: inline-size;
+}
+.page * {
+	box-sizing: border-box;
+}
+.layout,
+.page > .library {
+	max-width: 1000px;
+	margin-inline: auto;
+	padding: clamp(18px, 5cqi, 54px) clamp(14px, 4cqi, 36px);
+}
+.location,
+.heading,
+.tools,
+.tabs,
+.commands,
+.meta,
+.panel,
+.search,
+.item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+.location,
+.meta,
+.note,
+.empty,
+.info p {
+	color: var(--semantic-color-text-secondary);
+}
+.location {
+	font-size: 13px;
+}
+.heading,
+.tools,
+.item {
+	justify-content: space-between;
+}
+.heading {
+	margin: 12px 0 22px;
+}
+.heading h1,
+.heading select {
+	margin: 0;
+	font-size: 26px;
+	line-height: 1.35;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	overflow-wrap: anywhere;
+}
+.page button,
+.page input,
+.page select {
+	font: inherit;
+	min-height: 38px;
+	max-width: 100%;
+	min-width: 0;
+	color: inherit;
+	border: 1px solid var(--semantic-color-border-secondary);
+	border-radius: 9px;
+	background: var(--semantic-color-background-surface);
+	padding: 7px 12px;
+}
+.page button,
+.page select {
+	cursor: pointer;
+}
+.page button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	font-weight: 550;
+}
+.page svg {
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+}
+.tabs button {
+	min-height: 32px;
+	padding: 5px 12px;
+}
+.page button:hover {
+	background: var(--semantic-color-background-fill-ghost-hover);
+}
+.page button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+.page button.primary {
+	color: var(--semantic-color-background-canvas);
+	background: var(--semantic-color-text-primary);
+	border-color: transparent;
+}
+.page button.primary:hover {
+	opacity: 0.82;
+}
+.page button.danger {
+	color: var(--semantic-color-text-negative);
+}
+.page :is(button, select, input):focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: 2px;
+}
+.tabs {
+	background: var(--semantic-color-background-fill-secondary);
+	border-radius: 11px;
+	gap: 3px;
+	padding: 3px;
+}
+.tabs button[aria-pressed="false"] {
+	border-color: transparent;
+	color: var(--semantic-color-text-secondary);
+	background: transparent;
+}
+.tools {
+	margin-bottom: 14px;
+}
+.panel {
+	padding: 18px;
+	align-items: end;
+	background: var(--semantic-color-background-fill-secondary);
+	border-radius: 14px;
+	margin-bottom: 16px;
+}
+.panel label {
+	display: grid;
+	gap: 6px;
+	flex: 1 1 230px;
+	min-width: 0;
+	font-size: 13px;
+}
+.panel input {
+	width: 100%;
+}
+.panel > input,
+.search {
+	flex: 1 1 220px;
+}
+.search {
+	position: relative;
+	min-width: 0;
+}
+.search svg {
+	position: absolute;
+	inset-inline-start: 12px;
+	color: var(--semantic-color-icon-secondary);
+}
+.search input {
+	width: 100%;
+	padding-inline-start: 38px;
+}
+.rows,
+.empty {
+	border: 1px solid var(--semantic-color-border-secondary);
+	border-radius: 14px;
+	background: var(--semantic-color-background-surface);
+}
+.item {
+	padding: 20px;
+	gap: 18px;
+}
+.item + .item {
+	border-top: 1px solid var(--semantic-color-border-secondary);
+}
+.info {
+	flex: 1 1 330px;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	user-select: text;
+	-webkit-user-select: text;
+}
+.info h2 {
+	font-size: 16px;
+	margin: 0;
+	font-weight: 600;
+}
+.info p {
+	margin: 4px 0 0;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+}
+.meta {
+	margin-top: 10px;
+	font-size: 12px;
+}
+.meta span {
+	padding: 2px 9px;
+	border-radius: 6px;
+	color: var(--semantic-color-text-link);
+	background: var(--semantic-color-background-fill-secondary-information);
+}
+.preview {
+	flex-basis: 100%;
+	min-width: 0;
+}
+.preview pre {
+	margin: 0;
+	padding: 14px;
+	border-radius: 8px;
+	max-height: 45vh;
+	overflow: auto;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	font: inherit;
+	background: var(--semantic-color-background-fill-secondary);
+}
+.commands {
+	margin-inline-start: auto;
+	gap: 6px;
+}
+.empty {
+	display: grid;
+	justify-items: center;
+	gap: 8px;
+	padding: 68px 18px;
+	text-align: center;
+}
+.empty svg {
+	width: 32px;
+	height: 32px;
+}
+.empty strong {
+	color: var(--semantic-color-text-primary);
+}
+@container (width < 560px) {
+	.page input,
+	.page select {
+		font-size: 16px;
+	}
+	.page button {
+		padding-inline: 9px;
+	}
+	.item {
+		padding: 16px;
+		gap: 10px;
+	}
+	.tools select {
+		width: 100%;
+	}
+	.heading h1 {
+		font-size: 22px;
+	}
+}

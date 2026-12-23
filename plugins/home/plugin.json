@@ -1,0 +1,8 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "reta.home",
+  "title": "App Library",
+  "description": "A responsive start screen for the apps listed on this Pi.",
+  "icon": "apps",
+  "version": "0.1.0"
+}
