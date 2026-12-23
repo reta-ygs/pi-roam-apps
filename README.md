@@ -1,6 +1,8 @@
 # Pi Roam apps
 
-Two independently installable plugins for [Pi Roam](https://pi.dev/roam).
+Apps, Cloudflare Access sign-in and self-hosting tools for [Pi Roam](https://pi.dev/roam).
+
+## Apps
 
 | Plugin | What it does | Open after sign-in |
 | --- | --- | --- |
@@ -12,7 +14,7 @@ Two independently installable plugins for [Pi Roam](https://pi.dev/roam).
   <img src="docs/knowledge.png" width="260" alt="Knowledge showing sample event documents and a category filter">
 </p>
 
-## Install
+## Install the apps
 
 Clone this repository outside the Pi's plugin folders and review the revision you plan to run.
 From the checkout, install either or both folders into a running Pi using its CLI.
@@ -27,7 +29,22 @@ Open **Switch app** to launch an app. Only an owner can set App Library as the s
 That choice affects everyone on that Pi.
 Read [Knowledge storage and access](plugins/knowledge#access-and-storage) before uploading documents.
 
+## Self-hosting and sign-in
+
+| Component | Build and test directory | Release repository |
+| --- | --- | --- |
+| Cloudflare Access sign-in and standalone installer | [plugins/cloudflare-access](plugins/cloudflare-access) | [pi-roam-cloudflare-access](https://github.com/reta-ygs/pi-roam-cloudflare-access) |
+| Linux server image | [deploy](deploy) | [pi-roam-deploy](https://github.com/reta-ygs/pi-roam-deploy) |
+| Kubernetes Helm chart | [deploy/charts/pi-roam](deploy/charts/pi-roam) | [pi-roam-deploy](https://github.com/reta-ygs/pi-roam-deploy) |
+
+CI here tests the installer and server on Linux amd64 and arm64 and checks the packaged chart.
+Only the release repositories publish to GHCR. Changes here do not propagate automatically.
+Use a published revision from the corresponding release repository when selecting an image.
+The [Cloudflare Access setup](plugins/cloudflare-access#before-you-install) is optional and requires a protected origin.
+
 ## Development
+
+### App Library and Knowledge
 
 Use Node.js matching the root `package.json`. The workspace pins the development host and shares one lockfile.
 Run these commands from the repository root.
@@ -41,6 +58,12 @@ npm run browser
 npm run browser:both
 ```
 
-The browser checks run each plugin separately, then verify navigation from App Library to Knowledge with both installed.
+The browser checks run each app separately, then verify navigation from App Library to Knowledge with both installed.
 They start temporary local Pi Roam servers with synthetic data. Screenshots stay in each plugin's ignored `test-results/` directory.
 Set `ROAM_TEST_CLI` to an absolute path to test a different Pi Roam CLI JavaScript entry point.
+
+### Cloudflare Access and packaging
+
+The installer builds from its own lockfile. Run [the plugin checks](plugins/cloudflare-access#development) in `plugins/cloudflare-access/`.
+To test the installer there, run `docker buildx build --load -t plugin-installer:test .` followed by `bash test/installer.sh plugin-installer:test`.
+Run [the image and Helm checks](deploy#build-and-test) in `deploy/`.

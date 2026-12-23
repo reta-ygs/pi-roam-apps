@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /plugins/cloudflare-access
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directories:
+      - /deploy
+      - /plugins/cloudflare-access
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /deploy/tests
+    schedule:
+      interval: weekly

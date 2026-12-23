@@ -1,0 +1,36 @@
+name: Cloudflare Access
+on:
+  push:
+    branches: [main]
+    paths:
+      - plugins/cloudflare-access/**
+      - .github/workflows/cloudflare-access.yml
+  pull_request:
+    paths:
+      - plugins/cloudflare-access/**
+      - .github/workflows/cloudflare-access.yml
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: plugins/cloudflare-access
+jobs:
+  test:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04-arm, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: plugins/cloudflare-access/package.json
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm test
+      - run: docker buildx build --load -t plugin-installer:test .
+      - run: bash test/installer.sh plugin-installer:test

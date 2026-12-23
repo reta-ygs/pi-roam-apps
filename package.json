@@ -2,7 +2,8 @@
   "name": "@reta-ygs/pi-roam-apps",
   "private": true,
   "workspaces": [
-    "plugins/*"
+    "plugins/home",
+    "plugins/knowledge"
   ],
   "engines": {
     "node": ">=26.15.1"
