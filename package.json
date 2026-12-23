@@ -1,5 +1,5 @@
 {
-  "name": "@reta-ygs/pi-roam-apps",
+  "name": "@reta-ygs/pi-roam-plugins",
   "private": true,
   "workspaces": [
     "plugins/home",

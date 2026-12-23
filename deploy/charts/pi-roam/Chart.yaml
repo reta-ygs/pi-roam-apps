@@ -4,6 +4,6 @@ description: Unofficial single-instance deployment of Pi Roam with loopback acce
 type: application
 version: 0.2.1
 annotations:
-  org.opencontainers.image.source: https://github.com/reta-ygs/pi-roam-apps
+  org.opencontainers.image.source: https://github.com/reta-ygs/pi-roam-plugins
   org.opencontainers.image.licenses: MIT
 appVersion: "202612211633"

@@ -10,7 +10,7 @@ ARG TARGETARCH
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /install install.go
 
 FROM scratch
-LABEL org.opencontainers.image.source="https://github.com/reta-ygs/pi-roam-apps" \
+LABEL org.opencontainers.image.source="https://github.com/reta-ygs/pi-roam-plugins" \
       org.opencontainers.image.licenses="MIT AND BSD-3-Clause"
 COPY --from=installer /install /install
 COPY --from=installer /usr/local/go/LICENSE /licenses/Go.txt

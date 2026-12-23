@@ -11,7 +11,7 @@ Use a private tunnel or equivalent trusted transport to a proxy beside Roam. Kee
 
 ## Install
 
-Use Node.js 26.15.1 or later and a compatible Pi Roam release. From a reviewed checkout of `pi-roam-apps`, export just this plugin to a new directory for the target Pi. For example, with the default Linux configuration:
+Use Node.js 26.15.1 or later and a compatible Pi Roam release. From a reviewed checkout of `pi-roam-plugins`, export just this plugin to a new directory for the target Pi. For example, with the default Linux configuration:
 
 ```sh
 target="$HOME/.config/pi/server/default/plugins/cloudflare-access"
@@ -25,7 +25,7 @@ The Roam host supplies its API. The npm package is marked private to prevent acc
 
 ### Standalone OCI installer
 
-As an alternative to Git, use `ghcr.io/reta-ygs/pi-roam-cloudflare-access` as an init container on Linux (amd64 or arm64). After tests pass on [the release branch](https://github.com/reta-ygs/pi-roam-apps/tree/main/plugins/cloudflare-access), its CI publishes `sha-<full-commit>` without a floating tag. Pin a reviewed image digest. This image contains neither Roam nor a chart.
+As an alternative to Git, use `ghcr.io/reta-ygs/pi-roam-plugins/cloudflare-access` as an init container on Linux (amd64 or arm64). After tests pass on [the release branch](https://github.com/reta-ygs/pi-roam-plugins/tree/main/plugins/cloudflare-access), its CI publishes `sha-<full-commit>` without a floating tag. Pin a reviewed image digest. This image contains neither Roam nor a chart.
 
 Run the default entrypoint as `1000:1000` with a read-only root filesystem, no capabilities, no network access and no credentials. Mount only a dedicated writable `emptyDir` at `/out` (for example, use `fsGroup: 1000`). Do not mount a home directory or persistent volume. The installer must be the only writer. It checks existing files before resuming a matching interrupted install and refuses foreign or changed content. Use a fresh volume for upgrades.
 

@@ -3,7 +3,7 @@ selectorLabels: {}
 podLabels: {}
 extraEnv: []
 image:
-  repository: ghcr.io/reta-ygs/pi-roam-deploy
+  repository: ghcr.io/reta-ygs/pi-roam-plugins/server
   tag: ""
   digest: ""
 storage:

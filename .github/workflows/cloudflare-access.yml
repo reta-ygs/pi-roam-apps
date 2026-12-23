@@ -37,7 +37,7 @@ jobs:
       - run: bash test/installer.sh plugin-installer:test
 
   publish:
-    if: github.repository == 'reta-ygs/pi-roam-apps' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.repository == 'reta-ygs/pi-roam-plugins' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
@@ -46,7 +46,7 @@ jobs:
       packages: write
     concurrency: access-${{ github.sha }}
     env:
-      IMAGE: ghcr.io/reta-ygs/pi-roam-cloudflare-access
+      IMAGE: ghcr.io/reta-ygs/pi-roam-plugins/cloudflare-access
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -60,5 +60,6 @@ jobs:
           docker buildx build --platform linux/amd64,linux/arm64 --push \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             -t "$IMAGE:sha-$GITHUB_SHA" .
+          docker buildx imagetools inspect "$IMAGE:sha-$GITHUB_SHA"
           docker buildx imagetools inspect --raw "$IMAGE:sha-$GITHUB_SHA" |
             jq -e '[.manifests[].platform | select(.os=="linux") | .architecture] | sort | unique == ["amd64","arm64"]'

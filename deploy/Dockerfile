@@ -2,7 +2,7 @@ FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a63
 ARG TARGETARCH
 ARG REVISION
 LABEL org.opencontainers.image.title="Pi Roam (unofficial)" \
-      org.opencontainers.image.source="https://github.com/reta-ygs/pi-roam-apps" \
+      org.opencontainers.image.source="https://github.com/reta-ygs/pi-roam-plugins" \
       org.opencontainers.image.revision="${REVISION}"
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tini libstdc++6 \
     && rm -rf /var/lib/apt/lists/* \
@@ -12,7 +12,7 @@ COPY dist/node_modules/ /opt/roam/node_modules/
 COPY dist/pi-env/ /opt/roam/pi-env/
 COPY dist/linux-${TARGETARCH}/ /opt/roam/node/
 COPY dist/notices/ /opt/roam/notices/
-COPY LICENSE NOTICE.md /usr/share/doc/pi-roam-deploy/
+COPY LICENSE NOTICE.md /usr/share/doc/pi-roam-plugins/
 ENV HOME=/home/roam PATH=/opt/roam/bin:/opt/roam/node/bin:$PATH
 USER 1000:1000
 WORKDIR /home/roam

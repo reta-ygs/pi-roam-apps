@@ -1,4 +1,4 @@
-# Pi Roam apps
+# Pi Roam plugins
 
 Apps, Cloudflare Access sign-in and self-hosting tools for [Pi Roam](https://pi.dev/roam).
 
@@ -33,16 +33,16 @@ Read [Knowledge storage and access](plugins/knowledge#access-and-storage) before
 
 | Component | Build and test directory | GHCR package |
 | --- | --- | --- |
-| Cloudflare Access sign-in and standalone installer | [plugins/cloudflare-access](plugins/cloudflare-access) | `ghcr.io/reta-ygs/pi-roam-cloudflare-access` |
-| Linux server image | [deploy](deploy) | `ghcr.io/reta-ygs/pi-roam-deploy` |
-| Kubernetes Helm chart | [deploy/charts/pi-roam](deploy/charts/pi-roam) | `oci://ghcr.io/reta-ygs/charts/pi-roam` |
+| Cloudflare Access sign-in and standalone installer | [plugins/cloudflare-access](plugins/cloudflare-access) | `ghcr.io/reta-ygs/pi-roam-plugins/cloudflare-access` |
+| Linux server image | [deploy](deploy) | `ghcr.io/reta-ygs/pi-roam-plugins/server` |
+| Kubernetes Helm chart | [deploy/charts/pi-roam](deploy/charts/pi-roam) | `oci://ghcr.io/reta-ygs/pi-roam-plugins/charts/pi-roam` |
 
 CI here tests the installer and server on Linux amd64 and arm64 and checks the packaged chart.
 Changes to each component or its release workflow on `main` trigger publication after its checks pass.
-Use the [server and chart workflow](https://github.com/reta-ygs/pi-roam-apps/actions/workflows/deploy-check.yml)
-or the [installer workflow](https://github.com/reta-ygs/pi-roam-apps/actions/workflows/cloudflare-access.yml)
+Use the [server and chart workflow](https://github.com/reta-ygs/pi-roam-plugins/actions/workflows/deploy-check.yml)
+or the [installer workflow](https://github.com/reta-ygs/pi-roam-plugins/actions/workflows/cloudflare-access.yml)
 to find a published commit or run a release from `main`. App-only changes do not publish images.
-Each existing GHCR package must grant this repository Write under Manage Actions access.
+When publishing a package for the first time, set its visibility to Public in GitHub Packages and verify anonymous pulls.
 Pin image digests and chart versions independently in your deployment.
 The [Cloudflare Access setup](plugins/cloudflare-access#before-you-install) is optional and requires a protected origin.
 

@@ -13,11 +13,11 @@ in `Chart.yaml` and put the values below under `pi-roam:` in its values file:
 dependencies:
   - name: pi-roam
     version: "0.2.1"
-    repository: oci://ghcr.io/reta-ygs/charts
+    repository: oci://ghcr.io/reta-ygs/pi-roam-plugins/charts
 ```
 
 After a push to `main`, CI tests the packaged chart and publishes missing
-versions at `ghcr.io/reta-ygs/charts/pi-roam:<version>`. It does not overwrite
+versions at `ghcr.io/reta-ygs/pi-roam-plugins/charts/pi-roam:<version>`. It does not overwrite
 an existing version. Increment `Chart.yaml`'s version for chart changes, even
 when the Roam build is unchanged. Check that the consumer can pull the chart
 and images separately; a public repository does not make GHCR packages public.

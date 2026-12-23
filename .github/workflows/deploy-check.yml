@@ -57,7 +57,7 @@ jobs:
           compression-level: 1
 
   publish:
-    if: github.repository == 'reta-ygs/pi-roam-apps' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.repository == 'reta-ygs/pi-roam-plugins' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [chart, container]
     concurrency: publish-roam-server-and-chart
     runs-on: ubuntu-24.04-arm
@@ -66,7 +66,7 @@ jobs:
       contents: read
       packages: write
     env:
-      IMAGE: ghcr.io/reta-ygs/pi-roam-deploy
+      IMAGE: ghcr.io/reta-ygs/pi-roam-plugins/server
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -94,13 +94,14 @@ jobs:
             docker push "$IMAGE:$GITHUB_SHA-$arch"
           done
           docker buildx imagetools create -t "$IMAGE:$GITHUB_SHA" "$IMAGE:$GITHUB_SHA-amd64" "$IMAGE:$GITHUB_SHA-arm64"
+          docker buildx imagetools inspect "$IMAGE:$GITHUB_SHA"
           docker buildx imagetools inspect --raw "$IMAGE:$GITHUB_SHA" |
             jq -e '[.manifests[].platform | select(.os=="linux") | .architecture] | sort | unique == ["amd64","arm64"]'
           docker buildx imagetools create -t "$IMAGE:$version" -t "$IMAGE:latest" "$IMAGE:$GITHUB_SHA"
       - run: helm package charts/pi-roam --destination "$RUNNER_TEMP"
       - env:
           GH_TOKEN: ${{ github.token }}
-          REPOSITORY: reta-ygs/charts/pi-roam
+          REPOSITORY: reta-ygs/pi-roam-plugins/charts/pi-roam
         shell: bash
         run: |
           archives=("$RUNNER_TEMP"/pi-roam-*.tgz)
@@ -111,14 +112,16 @@ jobs:
           token=$(curl -fsS -u "$GITHUB_ACTOR:$GH_TOKEN" \
             "https://ghcr.io/token?service=ghcr.io&scope=repository:$REPOSITORY:pull,push" | jq -er .token)
           echo "::add-mask::$token"
+          echo "$GH_TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           status=$(curl -sSI -o /dev/null -w '%{http_code}' \
             -H "Authorization: Bearer $token" -H 'Accept: application/vnd.oci.image.manifest.v1+json' \
             "https://ghcr.io/v2/$REPOSITORY/manifests/$version")
           case "$status" in
             200) echo "Chart $version already exists" ;;
             404)
-              echo "$GH_TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
               helm push "$archive" "oci://ghcr.io/${REPOSITORY%/*}"
               ;;
             *) echo "Unexpected manifest status: $status" >&2; exit 1 ;;
           esac
+          helm pull "oci://ghcr.io/$REPOSITORY" --version "$version" --destination .
+          helm lint --strict "${archive##*/}"

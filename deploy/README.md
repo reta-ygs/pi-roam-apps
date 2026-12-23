@@ -9,7 +9,7 @@ volume, execution environment and access boundary per trust domain.
 See the [chart guide](charts/pi-roam/README.md) for the versioned OCI dependency,
 existing Deployment and PVC migration checks, and opt-in plugins and proxy.
 
-For a fresh installation, use a published commit from [the release workflow](https://github.com/reta-ygs/pi-roam-apps/actions/workflows/deploy-check.yml), Helm and a default
+For a fresh installation, use a published commit from [the release workflow](https://github.com/reta-ygs/pi-roam-plugins/actions/workflows/deploy-check.yml), Helm and a default
 StorageClass. GHCR creates packages as private even for public repositories.
 For anonymous pulls, the owner must [set each package's visibility to public](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility#configuring-visibility-of-packages-for-your-personal-account).
 Check anonymous access from a machine without registry credentials.
@@ -17,7 +17,7 @@ Run the following commands from `deploy/` at the commit of a successful server r
 
 ```sh
 revision=$(git rev-parse HEAD)
-docker buildx imagetools inspect "ghcr.io/reta-ygs/pi-roam-deploy:$revision"
+docker buildx imagetools inspect "ghcr.io/reta-ygs/pi-roam-plugins/server:$revision"
 helm upgrade --install demo charts/pi-roam --namespace demo --create-namespace --set-string image.tag="$revision"
 kubectl -n demo rollout status deploy/demo-roam
 kubectl -n demo port-forward --address 127.0.0.1 deploy/demo-roam 8799:8799
@@ -78,8 +78,8 @@ docker build -t pi-roam-local .
 bash test.sh pi-roam-local
 ```
 
-The pi-roam-apps release workflow tests the server on native runners before publishing the combined
-image at `ghcr.io/reta-ygs/pi-roam-deploy` with the upstream build number,
+The pi-roam-plugins release workflow tests the server on native runners before publishing the combined
+image at `ghcr.io/reta-ygs/pi-roam-plugins/server` with the upstream build number,
 the Git commit and `latest` tags. Tags can change. No deployment credentials or
 external plugins are needed. Use only a freshly prepared build context.
 

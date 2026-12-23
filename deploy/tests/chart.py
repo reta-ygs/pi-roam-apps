@@ -65,7 +65,7 @@ def defaults():
     assert set(volumes) == {"home", "tmp"}
     assert roam["volumeMounts"] == [{"name": "home", "mountPath": "/home/roam"}, {"name": "tmp", "mountPath": "/tmp"}]
     version = yaml.safe_load(Path("charts/pi-roam/Chart.yaml").read_text())["appVersion"]
-    assert roam["image"].endswith(":" + version)
+    assert roam["image"] == "ghcr.io/reta-ygs/pi-roam-plugins/server:" + version
     reused, _, _ = render(dict.fromkeys(("deploymentName", "selectorLabels", "podLabels", "extraEnv", "plugins", "initResources", "proxy")))
     assert reused == deployment
 
