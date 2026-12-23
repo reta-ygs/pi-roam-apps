@@ -1,5 +1,6 @@
 name: Container and Helm chart
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
@@ -43,3 +44,81 @@ jobs:
       - run: python3 prepare.py dist
       - run: docker build --build-arg REVISION="$GITHUB_SHA" -t pi-roam:test .
       - run: bash test.sh pi-roam:test
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: docker save -o "$RUNNER_TEMP/roam.tar" pi-roam:test
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: server-${{ runner.arch }}
+          path: ${{ runner.temp }}/roam.tar
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+          compression-level: 1
+
+  publish:
+    if: github.repository == 'reta-ygs/pi-roam-apps' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [chart, container]
+    concurrency: publish-roam-server-and-chart
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/reta-ygs/pi-roam-deploy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: server-*
+          path: ${{ runner.temp }}/images
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=main&path=deploy&per_page=1" --jq '.[0].sha')
+          gh api "repos/$GITHUB_REPOSITORY/compare/$latest...$GITHUB_SHA" --jq .status | grep -Ex 'ahead|identical'
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - shell: bash
+        run: |
+          version=$(jq -er '.build | select(test("^[0-9]{12}$"))' stable.json)
+          for platform in X64:amd64 ARM64:arm64; do
+            arch=${platform#*:}
+            docker load -i "$RUNNER_TEMP/images/server-${platform%:*}/roam.tar"
+            test "$(docker inspect --format '{{.Architecture}}' pi-roam:test)" = "$arch"
+            test "$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' pi-roam:test)" = "$GITHUB_SHA"
+            docker tag pi-roam:test "$IMAGE:$GITHUB_SHA-$arch"
+            docker push "$IMAGE:$GITHUB_SHA-$arch"
+          done
+          docker buildx imagetools create -t "$IMAGE:$GITHUB_SHA" "$IMAGE:$GITHUB_SHA-amd64" "$IMAGE:$GITHUB_SHA-arm64"
+          docker buildx imagetools inspect --raw "$IMAGE:$GITHUB_SHA" |
+            jq -e '[.manifests[].platform | select(.os=="linux") | .architecture] | sort | unique == ["amd64","arm64"]'
+          docker buildx imagetools create -t "$IMAGE:$version" -t "$IMAGE:latest" "$IMAGE:$GITHUB_SHA"
+      - run: helm package charts/pi-roam --destination "$RUNNER_TEMP"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: reta-ygs/charts/pi-roam
+        shell: bash
+        run: |
+          archives=("$RUNNER_TEMP"/pi-roam-*.tgz)
+          [[ ${#archives[@]} == 1 && -f ${archives[0]} ]]
+          archive=${archives[0]}
+          version=${archive##*/pi-roam-}
+          version=${version%.tgz}
+          token=$(curl -fsS -u "$GITHUB_ACTOR:$GH_TOKEN" \
+            "https://ghcr.io/token?service=ghcr.io&scope=repository:$REPOSITORY:pull,push" | jq -er .token)
+          echo "::add-mask::$token"
+          status=$(curl -sSI -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" -H 'Accept: application/vnd.oci.image.manifest.v1+json' \
+            "https://ghcr.io/v2/$REPOSITORY/manifests/$version")
+          case "$status" in
+            200) echo "Chart $version already exists" ;;
+            404)
+              echo "$GH_TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+              helm push "$archive" "oci://ghcr.io/${REPOSITORY%/*}"
+              ;;
+            *) echo "Unexpected manifest status: $status" >&2; exit 1 ;;
+          esac

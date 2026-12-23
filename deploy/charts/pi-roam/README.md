@@ -12,7 +12,7 @@ in `Chart.yaml` and put the values below under `pi-roam:` in its values file:
 ```yaml
 dependencies:
   - name: pi-roam
-    version: "0.2.0"
+    version: "0.2.1"
     repository: oci://ghcr.io/reta-ygs/charts
 ```
 

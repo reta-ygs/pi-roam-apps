@@ -1,4 +1,4 @@
-# pi-roam-deploy
+# Pi Roam server image and chart
 
 Unofficial packaging of [Pi Roam](https://pi.dev/roam) for Linux amd64 and arm64.
 This is a single installation, not a multi-tenant service. Use a separate home
@@ -9,11 +9,11 @@ volume, execution environment and access boundary per trust domain.
 See the [chart guide](charts/pi-roam/README.md) for the versioned OCI dependency,
 existing Deployment and PVC migration checks, and opt-in plugins and proxy.
 
-For a fresh installation, use a published commit from [pi-roam-deploy](https://github.com/reta-ygs/pi-roam-deploy), Helm and a default
+For a fresh installation, use a published commit from [the release workflow](https://github.com/reta-ygs/pi-roam-apps/actions/workflows/deploy-check.yml), Helm and a default
 StorageClass. GHCR creates packages as private even for public repositories.
 For anonymous pulls, the owner must [set each package's visibility to public](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility#configuring-visibility-of-packages-for-your-personal-account).
 Check anonymous access from a machine without registry credentials.
-Run the following commands from the root of that release checkout. The commit ID of pi-roam-apps is not a published image tag.
+Run the following commands from `deploy/` at the commit of a successful server release.
 
 ```sh
 revision=$(git rev-parse HEAD)
@@ -66,7 +66,7 @@ and Python 3.12+ in an isolated environment, run:
 python3 -m pip install -r tests/requirements.txt
 helm lint --strict charts/pi-roam
 helm package charts/pi-roam
-python3 tests/chart.py pi-roam-0.2.0.tgz
+python3 tests/chart.py pi-roam-*.tgz
 ```
 
 For the image, use a clean checkout with Python 3.12+, curl, Bash and Docker
@@ -78,7 +78,7 @@ docker build -t pi-roam-local .
 bash test.sh pi-roam-local
 ```
 
-The pi-roam-deploy release workflow tests the server on native runners before publishing the combined
+The pi-roam-apps release workflow tests the server on native runners before publishing the combined
 image at `ghcr.io/reta-ygs/pi-roam-deploy` with the upstream build number,
 the Git commit and `latest` tags. Tags can change. No deployment credentials or
 external plugins are needed. Use only a freshly prepared build context.

@@ -31,15 +31,19 @@ Read [Knowledge storage and access](plugins/knowledge#access-and-storage) before
 
 ## Self-hosting and sign-in
 
-| Component | Build and test directory | Release repository |
+| Component | Build and test directory | GHCR package |
 | --- | --- | --- |
-| Cloudflare Access sign-in and standalone installer | [plugins/cloudflare-access](plugins/cloudflare-access) | [pi-roam-cloudflare-access](https://github.com/reta-ygs/pi-roam-cloudflare-access) |
-| Linux server image | [deploy](deploy) | [pi-roam-deploy](https://github.com/reta-ygs/pi-roam-deploy) |
-| Kubernetes Helm chart | [deploy/charts/pi-roam](deploy/charts/pi-roam) | [pi-roam-deploy](https://github.com/reta-ygs/pi-roam-deploy) |
+| Cloudflare Access sign-in and standalone installer | [plugins/cloudflare-access](plugins/cloudflare-access) | `ghcr.io/reta-ygs/pi-roam-cloudflare-access` |
+| Linux server image | [deploy](deploy) | `ghcr.io/reta-ygs/pi-roam-deploy` |
+| Kubernetes Helm chart | [deploy/charts/pi-roam](deploy/charts/pi-roam) | `oci://ghcr.io/reta-ygs/charts/pi-roam` |
 
 CI here tests the installer and server on Linux amd64 and arm64 and checks the packaged chart.
-Only the release repositories publish to GHCR. Changes here do not propagate automatically.
-Use a published revision from the corresponding release repository when selecting an image.
+Changes to each component or its release workflow on `main` trigger publication after its checks pass.
+Use the [server and chart workflow](https://github.com/reta-ygs/pi-roam-apps/actions/workflows/deploy-check.yml)
+or the [installer workflow](https://github.com/reta-ygs/pi-roam-apps/actions/workflows/cloudflare-access.yml)
+to find a published commit or run a release from `main`. App-only changes do not publish images.
+Each existing GHCR package must grant this repository Write under Manage Actions access.
+Pin image digests and chart versions independently in your deployment.
 The [Cloudflare Access setup](plugins/cloudflare-access#before-you-install) is optional and requires a protected origin.
 
 ## Development
