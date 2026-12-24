@@ -39,7 +39,7 @@ jobs:
   publish:
     if: github.repository == 'reta-ygs/pi-roam-plugins' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     permissions:
       contents: read
